@@ -21,6 +21,15 @@ direction.
   instead.
 - Validate changes with `npm run lint && npm test && npm run build`.
 
+## Reports
+
+- Put every generated report and audit artifact under `.commandcode/design/`:
+  checkup, review, smell, comparison reports, design-system docs, and their
+  screenshots/assets. This includes before/after comparison screenshots.
+- `.commandcode/` is gitignored. Keep reports local; never commit report
+  files or screenshots to the repo. Only product code, tests, data, and
+  tracked docs belong in `master`.
+
 ## Issues
 
 `issues/README.md` indexes known tech debt and pending actions, one file per
