@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Rajdhani } from "next/font/google";
 import "./globals.css";
 import { StoreHydrator } from "@/components/layout/store-hydrator";
@@ -39,6 +39,12 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://forecast.arifldhewo.my.id/",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

@@ -16,7 +16,7 @@ export function Switch({ checked, onCheckedChange, label }: SwitchProps) {
       onCheckedChange={onCheckedChange}
       aria-label={label}
       className={cn(
-        "relative h-6 w-11 shrink-0 rounded-full border transition-colors",
+        "relative h-6 w-11 shrink-0 rounded-full border transition-colors before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-['']",
         checked
           ? "border-accent/60 bg-accent/20"
           : "border-line bg-control",

@@ -13,7 +13,7 @@ export function MetaChip({
   return (
     <span
       className={cn(
-        "w-fit rounded-prts border border-line bg-card px-2 py-1 font-mono text-[9.5px] tracking-widest text-muted-2",
+        "w-fit rounded-prts border border-line bg-card px-2 py-1 font-mono text-2xs tracking-widest text-muted-2",
         className,
       )}
     >
@@ -44,19 +44,19 @@ export function StatTile({
         className,
       )}
     >
-      <div className="flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-muted-2">
+      <div className="flex items-center gap-1.5 font-mono text-xs tracking-widest text-muted-2">
         {label}
       </div>
       <div
         data-stat={dataStat}
         className={cn(
-          "font-display text-[26px] font-semibold leading-none",
+          "font-display text-3xl font-semibold leading-none",
           tone,
         )}
       >
         {value}
       </div>
-      <div className="mt-1 font-mono text-[10px] text-muted-2">{sub}</div>
+      <div className="mt-1 font-mono text-xs text-muted-2">{sub}</div>
     </div>
   );
 }

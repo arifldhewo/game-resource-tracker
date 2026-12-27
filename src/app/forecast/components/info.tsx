@@ -19,15 +19,16 @@ export function InfoProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function InfoButton({ k, label }: { k: string; label?: string }) {
+export function InfoButton({ k, label }: { k: string; label: string }) {
   const open = useInfo();
   return (
     <button
       type="button"
       data-info={k}
-      aria-label={label ?? "Detail"}
+      aria-label={label}
+      aria-haspopup="dialog"
       onClick={() => open(k)}
-      className="inline-flex size-6 shrink-0 items-center justify-center text-muted-2 transition hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex size-6 shrink-0 items-center justify-center text-muted-2 transition hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-[760px]:size-11"
     >
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <circle cx="6" cy="6" r="5" stroke="currentColor" />

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,7 +21,7 @@ function Brand() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2.5 text-fg"
+      className="flex min-h-11 items-center gap-2.5 text-fg"
       aria-label="PRTS Forecast Terminal home"
     >
       <span className="grid size-6.5 place-items-center border border-line bg-linear-to-b from-surface-highlight to-surface-shade">
@@ -47,10 +47,10 @@ function Brand() {
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <b className="font-display text-[17px] font-semibold tracking-[0.16em]">
+        <b className="font-display text-lg font-semibold tracking-eyebrow">
           PRTS
         </b>
-        <span className="mt-1 hidden font-mono text-[8.5px] tracking-[0.14em] text-muted-2 min-[760px]:block">
+        <span className="mt-1 hidden font-mono text-2xs tracking-kicker text-muted-2 min-[760px]:block">
           FORECAST TERMINAL
         </span>
       </span>
@@ -98,7 +98,7 @@ export function Topbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-10 flex h-13 items-center gap-2.5 border-b border-line bg-bg/95 px-[max(14px,env(safe-area-inset-left))] backdrop-blur-md min-[760px]:gap-3.5 min-[760px]:px-5.5">
+    <header className="sticky top-0 z-10 flex h-13 items-center gap-2.5 border-b border-line bg-bg/95 ps-[max(14px,env(safe-area-inset-left))] pe-[max(14px,env(safe-area-inset-right))] backdrop-blur-md min-[760px]:gap-3.5 min-[760px]:ps-5.5 min-[760px]:pe-5.5">
       <Brand />
 
       <nav
@@ -112,11 +112,11 @@ export function Topbar() {
           aria-controls="navMenu"
           aria-haspopup="true"
           aria-label={
-            activeLink ? `${menuLabel} — ${t("nav.menu", "MENU")}` : menuLabel
+            activeLink ? `${menuLabel}, ${t("nav.menu", "MENU")}` : menuLabel
           }
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            "flex min-h-11 items-center gap-1.5 border border-line bg-surface-raised px-2.5 font-display text-[11.5px] tracking-widest min-[760px]:hidden",
+            "flex min-h-11 items-center gap-1.5 border border-line bg-surface-raised px-2.5 font-display text-sm tracking-widest min-[760px]:hidden",
             activeLink || open ? "text-accent" : "text-fg",
             open && "border-accent/50",
           )}
@@ -147,7 +147,7 @@ export function Topbar() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center rounded-prts border border-transparent px-2.5 py-2.5 font-display text-[12px] tracking-widest text-muted transition-colors min-[760px]:min-h-0 min-[760px]:py-1.75 min-[760px]:text-[12.5px]",
+                  "flex min-h-11 items-center rounded-prts border border-transparent px-2.5 py-2.5 font-display text-sm tracking-widest text-muted transition-colors min-[760px]:min-h-0 min-[760px]:py-1.75 min-[760px]:text-sm",
                   active
                     ? "border-line bg-surface-raised text-accent"
                     : "hover:bg-surface-raised hover:text-fg",

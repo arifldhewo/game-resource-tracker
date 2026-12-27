@@ -22,12 +22,23 @@ export default function SettingsPage() {
   const reset = useSettings((s) => s.reset);
 
   const [toast, setToast] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function showToast(message: string) {
     setToast(message);
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2200);
+    toastTimer.current = setTimeout(() => setToast(null), 3000);
+  }
+
+  function handleReset() {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    reset();
+    setConfirmReset(false);
+    showToast(t("settings.resetDone", "DEFAULTS RESTORED"));
   }
 
   const rows = useMemo(() => {
@@ -46,13 +57,13 @@ export default function SettingsPage() {
       id="main"
       className="mx-auto max-w-230 px-3.5 py-10 min-[760px]:px-5.5 min-[760px]:py-14"
     >
-      <div className="font-mono text-[10px] tracking-[0.16em] text-accent">
+      <div className="font-mono text-xs tracking-eyebrow text-accent">
         {t("settings.kicker", "SYSTEM · SETTINGS")}
       </div>
-      <h1 className="mt-2 mb-3 font-display text-[27px] uppercase leading-none tracking-[0.04em] min-[760px]:text-[34px]">
+      <h1 className="mt-2 mb-3 font-display text-3xl uppercase leading-none tracking-[0.04em] min-[760px]:text-5xl">
         {t("settings.title", "SETTINGS")}
       </h1>
-      <p className="m-0 max-w-170 text-[15px] leading-[1.65] text-muted">
+      <p className="m-0 max-w-170 text-md leading-[1.65] text-muted">
         {t(
           "settings.lede",
           "Choose which pull-relevant shop packs may compete in the tier basket optimizer. Saved only in this browser.",
@@ -62,26 +73,41 @@ export default function SettingsPage() {
       <section className="mt-8 rounded-prts border border-line bg-card">
         <div className="flex flex-col gap-3 border-b border-line px-4 py-3.5 min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between">
           <div>
-            <h2 className="m-0 font-display text-[17px] uppercase tracking-[0.08em]">
+            <h2 className="m-0 font-display text-lg uppercase tracking-meta">
               {t("settings.packs", "PULL VALUE PACKS")}
             </h2>
-            <div className="mt-1 font-mono text-[10px] leading-normal tracking-[0.08em] text-muted-2">
+            <div className="mt-1 font-mono text-xs leading-normal tracking-meta text-muted-2">
               {t(
                 "settings.packsSub",
                 "TOGGLED ITEMS ENTER THE BEST-VALUE CONTEST AT EACH TIER CAP",
               )}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              reset();
-              showToast(t("settings.saved", "SETTINGS SAVED · LOCAL"));
-            }}
-            className="self-start rounded-prts border border-line bg-card-2 px-3 py-1.5 font-display text-[11px] tracking-widest text-fg transition hover:border-line-strong min-[600px]:self-auto"
-          >
-            {t("settings.reset", "RESET TO DEFAULTS")}
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start min-[600px]:self-auto">
+            {confirmReset && (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="min-h-8 rounded-prts border border-line px-3 py-1.5 font-display text-xs tracking-widest text-muted transition hover:text-fg max-[760px]:min-h-11"
+              >
+                {t("settings.cancel", "CANCEL")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleReset}
+              className={cn(
+                "min-h-8 rounded-prts border px-3 py-1.5 font-display text-xs tracking-widest transition max-[760px]:min-h-11",
+                confirmReset
+                  ? "border-danger/60 bg-danger/10 text-danger"
+                  : "border-line bg-card-2 text-fg hover:border-line-strong",
+              )}
+            >
+              {confirmReset
+                ? t("settings.confirmReset", "CONFIRM RESET")
+                : t("settings.reset", "RESET TO DEFAULTS")}
+            </button>
+          </div>
         </div>
 
         <div>
@@ -98,15 +124,15 @@ export default function SettingsPage() {
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-[15px] font-semibold tracking-[0.04em]">
+                    <span className="font-display text-md font-semibold tracking-[0.04em]">
                       {p.name}
                     </span>
-                    <span className="rounded-xs border border-line px-1.5 py-0.5 font-mono text-[10px] tracking-widest text-muted-2">
+                    <span className="rounded-xs border border-line px-1.5 py-0.5 font-mono text-xs tracking-widest text-muted-2">
                       {t("settings.category." + p.category, p.category.toUpperCase())}
                     </span>
                     <span
                       className={cn(
-                        "rounded-xs border px-1.5 py-0.5 font-mono text-[10px] tracking-widest",
+                        "rounded-xs border px-1.5 py-0.5 font-mono text-xs tracking-widest",
                         core
                           ? "border-accent/50 text-accent"
                           : "border-line text-muted-2",
@@ -117,20 +143,20 @@ export default function SettingsPage() {
                         : t("settings.optional", "OPTIONAL")}
                     </span>
                   </div>
-                  <div className="mt-1 font-mono text-[10px] leading-normal text-muted-2">
+                  <div className="mt-1 font-mono text-xs leading-normal text-muted-2">
                     ${p.price.toFixed(2)} · {limitLabel(p, t)} · {p.contents}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <div className="font-display text-[15px] font-medium leading-none text-accent">
+                    <div className="font-display text-md font-medium leading-none text-accent">
                       {Math.round(pulls * 10) / 10}
-                      <span className="ml-1 font-mono text-[10px] tracking-[0.08em] text-muted-2">
+                      <span className="ml-1 font-mono text-xs tracking-meta text-muted-2">
                         {t("settings.pulls", "pulls")}
                       </span>
                     </div>
-                    <div className="mt-1 font-mono text-[10px] text-muted-2">
+                    <div className="mt-1 font-mono text-xs text-muted-2">
                       {perDollar.toFixed(2)}/$
                     </div>
                   </div>
@@ -149,7 +175,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <div className="mt-5 space-y-1 font-mono text-[10px] leading-[1.7] tracking-[0.04em] text-muted-2">
+      <div className="mt-5 space-y-1 font-mono text-xs leading-[1.7] tracking-[0.04em] text-muted-2">
         <div>{t("settings.pullsNote", "Pull values assume 100% OP conversion.")}</div>
         <div>
           {t(
@@ -168,7 +194,7 @@ export default function SettingsPage() {
       <div className="mt-6 text-center">
         <a
           href="/forecast"
-          className="font-display text-[12px] tracking-widest text-muted hover:text-fg"
+          className="inline-flex min-h-11 items-center font-display text-sm tracking-widest text-muted hover:text-fg"
         >
           {t("settings.back", "BACK TO FORECAST")}
         </a>
@@ -178,7 +204,7 @@ export default function SettingsPage() {
         role="status"
         aria-live="polite"
         className={cn(
-          "fixed bottom-6 left-1/2 z-60 -translate-x-1/2 border border-line border-l-2 border-l-accent bg-card-2 px-4 py-2.5 font-mono text-[10px] tracking-[0.08em] text-fg shadow-toast transition-all",
+          "fixed bottom-6 left-1/2 z-60 -translate-x-1/2 border border-line border-l-2 border-l-accent bg-card-2 px-4 py-2.5 font-mono text-xs tracking-meta text-fg shadow-toast transition-all",
           toast
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-2 opacity-0",

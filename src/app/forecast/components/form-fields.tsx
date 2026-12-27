@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import { InfoButton } from "./info";
 import { cn } from "@/lib/utils/cn";
 
 const CONTROL =
-  "w-full rounded-prts border border-line bg-inset px-2.5 py-2 text-[14px] text-fg outline-none focus:border-accent/60";
+  "w-full rounded-prts border border-line bg-inset px-2.5 py-2 text-field text-fg focus:border-accent/60 sm:text-md";
 
 export function Field({
   children,
@@ -19,20 +19,29 @@ export function Field({
 export function Label({
   children,
   info,
+  infoLabel,
   htmlFor,
 }: {
   children: React.ReactNode;
   info?: string;
+  infoLabel?: string;
   htmlFor?: string;
 }) {
+  const content = (
+    <span className="flex flex-wrap items-center gap-1.5">{children}</span>
+  );
+
   return (
-    <label
-      htmlFor={htmlFor}
-      className="flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-muted-2"
-    >
-      <span className="flex flex-wrap items-center gap-1.5">{children}</span>
-      {info && <InfoButton k={info} />}
-    </label>
+    <div className="flex items-center gap-1.5 font-mono text-xs tracking-widest text-muted-2">
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className="flex items-center gap-1.5">
+          {content}
+        </label>
+      ) : (
+        content
+      )}
+      {info && <InfoButton k={info} label={infoLabel ?? `Explain ${info}`} />}
+    </div>
   );
 }
 
@@ -93,10 +102,10 @@ export function Segmented<T extends string | number>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "rounded-prts border px-2 py-2",
+              "min-h-8 rounded-prts border px-2 py-2 max-[760px]:min-h-11",
               variant === "display"
-                ? "font-display text-[11px] tracking-[0.08em]"
-                : "font-mono text-[10px] tracking-[0.06em]",
+                ? "font-display text-sm tracking-meta"
+                : "font-mono text-xs tracking-[0.06em]",
               active
                 ? "border-accent/50 bg-accent/10 text-accent"
                 : cn(

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { cn } from "@/lib/utils/cn";
 import type { Status } from "@/types/forecast";
@@ -14,7 +14,7 @@ export function StatusBadge({ status }: { status: Status }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-xs border px-1.5 py-0.5 font-mono text-[9.5px] tracking-[0.08em] whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-xs border px-1.5 py-0.5 font-mono text-2xs tracking-meta whitespace-nowrap",
         STATUS_CLASS[status],
       )}
     >

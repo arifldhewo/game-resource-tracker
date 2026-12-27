@@ -30,7 +30,6 @@ point is that each one survives a context reset.
 | 003 | forecast | open | Split breakdown and pity panels (phase 3) |
 | 004 | forecast | open | Split step sections and shrink the shell |
 | 005 | tests | needs-decision | No component test environment |
-| 006 | i18n | open | Step labels bypass the dictionary |
 | 007 | i18n | open | Dead `tier.rule.*` keys |
 | 008 | deploy | blocked | Pages still configured for a `/docs` source |
 

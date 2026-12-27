@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { useT } from "@/lib/i18n/use-t";
@@ -33,10 +33,10 @@ export function InfoSheet({ infoKey, onClose }: InfoSheetProps) {
           <div className="mx-auto mt-2 mb-0 hidden h-0.75 w-10 rounded-full bg-line-strong max-[760px]:block" />
           <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-4.5 py-4">
             <div className="min-w-0">
-              <div className="mb-1.5 font-mono text-[9px] tracking-[0.14em] text-muted-2">
+              <div className="mb-1.5 font-mono text-2xs tracking-kicker text-muted-2">
                 {infoKey ? tExplain(`info.${infoKey}.kicker`, "") : ""}
               </div>
-              <Dialog.Title className="m-0 font-display text-[19px] font-semibold uppercase tracking-[0.06em]">
+              <Dialog.Title className="m-0 font-display text-xl font-semibold uppercase tracking-[0.06em]">
                 {title}
               </Dialog.Title>
             </div>
@@ -44,7 +44,7 @@ export function InfoSheet({ infoKey, onClose }: InfoSheetProps) {
               <div
                 role="group"
                 aria-label="Explanation language"
-                className="flex border border-line text-[9px] tracking-widest"
+                className="flex border border-line text-2xs tracking-widest"
               >
                 {(["en", "id"] as const).map((lang) => (
                   <button
@@ -53,7 +53,7 @@ export function InfoSheet({ infoKey, onClose }: InfoSheetProps) {
                     onClick={() => setExplainLang(lang)}
                     aria-pressed={explainLang === lang}
                     className={cn(
-                      "px-2.5 py-1.5 font-display uppercase",
+                      "min-h-8 min-w-8 px-2.5 py-1.5 font-display uppercase max-[760px]:min-h-11 max-[760px]:min-w-11",
                       explainLang === lang
                         ? "bg-accent/10 text-accent"
                         : "text-muted hover:text-fg",
@@ -67,7 +67,7 @@ export function InfoSheet({ infoKey, onClose }: InfoSheetProps) {
                 <button
                   type="button"
                   aria-label="Close"
-                  className="grid size-6.5 shrink-0 place-items-center border border-line text-muted hover:border-line-strong hover:text-fg"
+                  className="grid size-6.5 shrink-0 place-items-center border border-line text-muted hover:border-line-strong hover:text-fg max-[760px]:size-11"
                 >
                   <svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true">
                     <path d="M1 1l9 9M10 1l-9 9" stroke="currentColor" />
@@ -79,8 +79,8 @@ export function InfoSheet({ infoKey, onClose }: InfoSheetProps) {
 
           {infoKey && (
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4.5 py-4.5 [&_b]:text-fg [&_b]:font-medium [&_p]:mb-2.5 [&_p:last-child]:mb-0">
-              <Section label="ANALOGI">
-                <div className="rounded-prts border border-line bg-inset px-3 py-2.5 text-[13.5px] leading-[1.6] text-fg">
+              <Section label={tExplain("info.section.analogy", "ANALOGY")}>
+                <div className="rounded-prts border border-line bg-inset px-3 py-2.5 text-base leading-[1.6] text-fg">
                   <span
                     dangerouslySetInnerHTML={{
                       __html: tExplain(`info.${infoKey}.analogy`, ""),
@@ -88,28 +88,31 @@ export function InfoSheet({ infoKey, onClose }: InfoSheetProps) {
                   />
                 </div>
               </Section>
-              <Section label="CARA KERJA">
+              <Section label={tExplain("info.section.how", "HOW IT WORKS")}>
                 <div
-                  className="text-[13.5px] leading-[1.65] text-muted"
+                  className="text-base leading-[1.65] text-muted"
                   dangerouslySetInnerHTML={{
                     __html: tExplain(`info.${infoKey}.body`, ""),
                   }}
                 />
               </Section>
-              <Section label="CONTOH ANGKA">
+              <Section label={tExplain("info.section.example", "NUMBER EXAMPLE")}>
                 <div
-                  className="whitespace-pre-wrap wrap-break-word rounded-prts border border-line bg-inset px-3 py-2.5 font-mono text-[12.5px] leading-[1.8] text-fg"
+                  className="whitespace-pre-wrap wrap-break-word rounded-prts border border-line bg-inset px-3 py-2.5 font-mono text-sm leading-[1.8] text-fg"
                   dangerouslySetInnerHTML={{
                     __html: tExplain(`info.${infoKey}.example`, ""),
                   }}
                 />
-                <div className="mt-1.5 font-mono text-[10px] tracking-[0.06em] text-muted-2">
-                  Angka contoh dari snapshot — bukan hasil perhitunganmu.
+                <div className="mt-1.5 font-mono text-xs tracking-wider text-muted-2">
+                  {tExplain(
+                    "info.note.example",
+                    "Example numbers come from the snapshot, not your calculation.",
+                  )}
                 </div>
               </Section>
-              <Section label="PENGARUHNYA KE" last>
+              <Section label={tExplain("info.section.impact", "IMPACT ON")} last>
                 <div
-                  className="text-[13.5px] leading-[1.65] text-muted"
+                  className="text-base leading-[1.65] text-muted"
                   dangerouslySetInnerHTML={{
                     __html: tExplain(`info.${infoKey}.impact`, ""),
                   }}
@@ -134,7 +137,7 @@ function Section({
 }) {
   return (
     <div className={last ? "" : "mb-4"}>
-      <div className="mb-2 font-mono text-[10px] tracking-[0.14em] text-muted-2">
+      <div className="mb-2 font-mono text-xs tracking-kicker text-muted-2">
         {label}
       </div>
       {children}

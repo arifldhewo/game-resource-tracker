@@ -18,9 +18,15 @@ import { StatusBadge } from "./status-badge";
 import { cn } from "@/lib/utils/cn";
 import type { ForecastState, ForecastView, TierResult } from "@/types/forecast";
 
-const STEP_NAMES = ["TARGET", "RESOURCES", "MATRIX", "OUTLOOK"];
+const STEP_NAMES = [
+  { key: "step.target", fallback: "TARGET" },
+  { key: "step.resources", fallback: "RESOURCES" },
+  { key: "step.matrix", fallback: "MATRIX" },
+  { key: "step.outlook", fallback: "OUTLOOK" },
+] as const;
 
 export function ForecastWizard() {
+  const { t } = useT();
   const store = useForecast();
   const products = useSettings((s) => s.products);
   const [endText, setEndText] = useState("");
@@ -66,44 +72,64 @@ export function ForecastWizard() {
     <InfoProvider>
       <main
         id="main"
-        className="mx-auto max-w-295 px-3.5 pb-4 pt-4 min-[760px]:px-5.5"
+        className={cn(
+          "mx-auto px-3.5 pb-4 pt-4 min-[760px]:px-5.5",
+          step <= 2 ? "max-w-230" : "max-w-295",
+        )}
       >
         <h1 className="sr-only">PRTS Forecast</h1>
 
-        <nav aria-label="Forecast steps" className="mb-4 grid grid-cols-4 gap-1">
-          {STEP_NAMES.map((name, i) => {
+        <nav
+          aria-label="Forecast steps"
+          className="mb-4 grid grid-cols-2 gap-1 min-[360px]:grid-cols-4"
+        >
+          {STEP_NAMES.map(({ key, fallback }, i) => {
             const n = i + 1;
+            const name = t(key, fallback);
             const active = n === step;
             const done = n < step;
             return (
               <button
-                key={name}
+                key={key}
                 type="button"
                 onClick={() => store.update({ step: n })}
                 aria-current={active ? "step" : undefined}
                 className={cn(
-                  "border px-2 py-2 text-left transition-colors",
+                  "min-w-0 border px-1.5 py-2 text-left transition-colors min-[420px]:px-2",
                   active
                     ? "border-accent/60 bg-accent/5"
                     : "border-line bg-card hover:border-line-strong",
                 )}
               >
-                <span
-                  className={cn(
-                    "block font-mono text-[9.5px] tracking-[0.12em]",
-                    active ? "text-accent" : done ? "text-success" : "text-muted-2",
+                <span className="flex items-start justify-between gap-1">
+                  <span
+                    className={cn(
+                      "font-mono text-2xs tracking-label",
+                      active ? "text-accent" : done ? "text-success" : "text-muted-2",
+                    )}
+                  >
+                    0{n}
+                  </span>
+                  {done && (
+                    <span
+                      aria-hidden="true"
+                      className="font-mono text-2xs leading-none text-success"
+                    >
+                      ✓
+                    </span>
                   )}
-                >
-                  0{n}
                 </span>
                 <span
                   className={cn(
-                    "font-display text-[12.5px] font-semibold tracking-widest",
+                    "font-display text-sm font-semibold tracking-normal min-[420px]:tracking-widest",
                     active ? "text-fg" : "text-muted",
                   )}
                 >
                   {name}
                 </span>
+                {done && (
+                  <span className="sr-only"> {t("step.completed", "completed")}</span>
+                )}
               </button>
             );
           })}
@@ -122,25 +148,25 @@ export function ForecastWizard() {
         {step === 3 && view && <StepMatrix state={store} view={view} />}
         {step === 4 && view && <StepOutlook state={store} view={view} />}
 
-        <div className="sticky bottom-3 z-20 mt-6 flex items-center justify-between gap-3 rounded-prts border border-line bg-card/95 px-3 py-2.5 shadow-toolbar backdrop-blur">
+        <div className="sticky bottom-3 z-20 mt-6 flex items-center justify-between gap-2 rounded-prts border border-line bg-card/95 px-2.5 py-2.5 shadow-toolbar backdrop-blur min-[760px]:gap-3 min-[760px]:px-3">
           <button
             type="button"
             onClick={() => store.update({ step: step - 1 })}
             className={cn(
-              "rounded-prts border border-line px-3 py-1.5 font-display text-[11px] tracking-widest text-fg hover:border-line-strong",
+              "min-h-8 rounded-prts border border-line px-2.5 py-1.5 font-display text-sm tracking-widest text-fg transition hover:border-line-strong max-[760px]:min-h-11 min-[760px]:px-3",
               step === 1 && "invisible",
             )}
           >
             ← BACK
           </button>
-          <span className="font-mono text-[9.5px] tracking-[0.12em] text-muted-2">
-            STEP 0{step} / 04
+          <span className="whitespace-nowrap font-mono text-2xs tracking-label text-muted-2">
+            {t("head.step", "STEP")} 0{step} / 04
           </span>
           <button
             type="button"
             onClick={() => store.update({ step: step + 1 })}
             className={cn(
-              "rounded-prts border border-accent bg-accent px-3.5 py-1.5 font-display text-[11px] font-semibold tracking-widest text-bg hover:brightness-110",
+              "min-h-8 rounded-prts border border-accent bg-accent px-2.5 py-1.5 font-display text-sm font-semibold tracking-widest text-bg transition hover:brightness-110 max-[760px]:min-h-11 min-[760px]:px-3.5",
               step === 4 && "hidden",
             )}
           >
@@ -173,7 +199,7 @@ function StepTarget({
   return (
     <section>
       <PaneHead
-        kicker="01 · TARGET MISSION"
+        kicker={t("step1.mission", "01 · TARGET MISSION")}
         title={t("step1.title", "What are you saving for?")}
         right={<MetaChip>{arch.name}</MetaChip>}
       />
@@ -181,7 +207,11 @@ function StepTarget({
       <MiniCard title={t("step1.bannerGoal", "Banner & goal")}>
         <div className="flex flex-col gap-3.5">
           <Field>
-            <Label htmlFor="fArch" info="archetype">
+            <Label
+              htmlFor="fArch"
+              info="archetype"
+              infoLabel={t("info.label.archetype", "Explain banner archetype")}
+            >
               {t("step1.arch", "BANNER ARCHETYPE")}
             </Label>
             <Select
@@ -214,6 +244,8 @@ function StepTarget({
                 placeholder="DD/MM/YYYY"
                 autoComplete="off"
                 value={endText}
+                aria-invalid={dateHint ? true : undefined}
+                aria-describedby={dateHint ? "fEndError" : undefined}
                 onChange={(e) => {
                   const text = e.target.value;
                   setEndText(text);
@@ -223,7 +255,10 @@ function StepTarget({
                     state.update({ endDate: iso });
                   } else {
                     setDateHint(
-                      "Use DD/MM/YYYY · example 31/12/2026",
+                      t(
+                        "step1.endDateError",
+                        "Use DD/MM/YYYY · example 31/12/2026",
+                      ),
                     );
                   }
                 }}
@@ -233,19 +268,31 @@ function StepTarget({
                     setDateHint("");
                   }
                 }}
-                className="w-full bg-transparent px-2.5 py-2 text-[14.5px] text-fg outline-none"
+                className="w-full bg-transparent px-2.5 py-2 text-field text-fg sm:text-md"
               />
-              <span className="pr-2.5 font-mono text-[9px] tracking-widest text-muted-2">
+              <span className="pr-2.5 font-mono text-2xs tracking-widest text-muted-2">
                 END
               </span>
             </div>
             {dateHint && (
-              <div className="text-[10.5px] text-danger">{dateHint}</div>
+              <div
+                id="fEndError"
+                role="status"
+                aria-live="polite"
+                className="text-2xs text-danger"
+              >
+                {dateHint}
+              </div>
             )}
           </Field>
 
           <Field>
-            <Label info="mode">{t("step1.mode", "TARGET MODE")}</Label>
+            <Label
+              info="mode"
+              infoLabel={t("info.label.mode", "Explain target mode")}
+            >
+              {t("step1.mode", "TARGET MODE")}
+            </Label>
             <Segmented
               label={t("step1.mode", "TARGET MODE")}
               columns={2}
@@ -265,7 +312,7 @@ function StepTarget({
             <Field>
               <Label htmlFor="fPulls">
                 {t("step1.pulls", "TARGET PULLS")}
-                <i className="not-italic text-[9px] text-muted-2">
+                <i className="not-italic text-2xs text-muted-2">
                   {arch.spark
                     ? t("sync.sparkLabel.spark", "SPARK {n}", { n: arch.spark })
                     : t("sync.sparkLabel.manual", "MANUAL")}
@@ -284,7 +331,14 @@ function StepTarget({
             <div className="flex flex-col gap-3.5">
               <div className="grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
                 <Field>
-                  <Label htmlFor="fCurPot" info="current-potential">
+                  <Label
+                    htmlFor="fCurPot"
+                    info="current-potential"
+                    infoLabel={t(
+                      "info.label.currentPotential",
+                      "Explain current potential",
+                    )}
+                  >
                     {t("step1.currentPot", "CURRENT POTENTIAL")}
                   </Label>
                   <Select
@@ -305,7 +359,11 @@ function StepTarget({
                   </Select>
                 </Field>
                 <Field>
-                  <Label htmlFor="fPot" info="potential">
+                  <Label
+                    htmlFor="fPot"
+                    info="potential"
+                    infoLabel={t("info.label.potential", "Explain target potential")}
+                  >
                     {t("step1.potential", "TARGET POTENTIAL")}
                   </Label>
                   <Select
@@ -323,7 +381,11 @@ function StepTarget({
               </div>
 
               <Field>
-                <Label htmlFor="fAvail" info="availability">
+                <Label
+                  htmlFor="fAvail"
+                  info="availability"
+                  infoLabel={t("info.label.availability", "Explain target availability")}
+                >
                   {t("step1.availability", "TARGET AVAILABILITY")}
                 </Label>
                 <Select
@@ -346,7 +408,11 @@ function StepTarget({
               </Field>
 
               <Field>
-                <Label htmlFor="fProb" info="target-prob">
+                <Label
+                  htmlFor="fProb"
+                  info="target-prob"
+                  infoLabel={t("info.label.targetProb", "Explain target probability")}
+                >
                   {t("step1.prob", "P(TARGET | 6★)")}
                 </Label>
                 <NumberField
@@ -363,7 +429,10 @@ function StepTarget({
               </Field>
 
               <Field>
-                <Label info="confidence">
+                <Label
+                  info="confidence"
+                  infoLabel={t("info.label.confidence", "Explain confidence target")}
+                >
                   {t("step1.confidence", "CONFIDENCE TARGET")}
                 </Label>
                 <Segmented
@@ -399,7 +468,7 @@ function StepResources({
   return (
     <section>
       <PaneHead
-        kicker="02 · RESOURCES"
+        kicker={t("step2.mission", "02 · RESOURCES")}
         title={t("step2.title", "What do you already hold?")}
         right={<MetaChip>{t("step2.asOfToday", "AS OF TODAY")}</MetaChip>}
       />
@@ -460,7 +529,11 @@ function StepResources({
               />
             </Field>
             <Field>
-              <Label htmlFor="fCerts" info="certs">
+              <Label
+                htmlFor="fCerts"
+                info="certs"
+                infoLabel={t("info.label.certs", "Explain yellow certs")}
+              >
                 {t("step2.certs", "YELLOW CERTS")}
               </Label>
               <NumberField
@@ -472,9 +545,16 @@ function StepResources({
               />
             </Field>
             <Field>
-              <Label htmlFor="fShop" info="certs">
+              <Label
+                htmlFor="fShop"
+                info="certs"
+                infoLabel={t(
+                  "info.label.shop",
+                  "Explain shop headhunt phase",
+                )}
+              >
                 {t("step2.shop", "SHOP HEADHUNT PHASE")}{" "}
-                <i className="not-italic text-[9px] text-muted-2">
+                <i className="not-italic text-2xs text-muted-2">
                   {t("step2.shopSub", "(YELLOW CERTS)")}
                 </i>
               </Label>
@@ -495,9 +575,13 @@ function StepResources({
           {!arch.isolated && (
             <div className="mt-3">
               <Field>
-                <Label htmlFor="fPity" info="pity">
+                <Label
+                  htmlFor="fPity"
+                  info="pity"
+                  infoLabel={t("info.label.pity", "Explain current pity")}
+                >
                   {t("step2.pity", "CURRENT PITY")}{" "}
-                  <i className="not-italic text-[9px] text-muted-2">
+                  <i className="not-italic text-2xs text-muted-2">
                     {t("step2.sharedPity", "SHARED PITY")}
                   </i>
                 </Label>
@@ -513,7 +597,7 @@ function StepResources({
             </div>
           )}
           {arch.isolated && (
-            <div className="mt-3 font-mono text-[9px] tracking-[0.08em] text-muted-2">
+            <div className="mt-3 font-mono text-2xs tracking-meta text-muted-2">
               ISOLATED PITY · INHERITED COUNTER IGNORED
             </div>
           )}
@@ -522,13 +606,17 @@ function StepResources({
         <MiniCard
           title={t("step2.opConversion", "OP conversion")}
           right={
-            <span className="font-mono text-[9.5px] tracking-[0.08em] text-muted-2">
+            <span className="font-mono text-2xs tracking-meta text-muted-2">
               {state.opPct}% OP
             </span>
           }
         >
           <Field>
-            <Label htmlFor="fOPPct" info="op-pct">
+            <Label
+              htmlFor="fOPPct"
+              info="op-pct"
+              infoLabel={t("info.label.opPct", "Explain OP conversion")}
+            >
               {t("step2.opConversionLabel", "OP CONVERSION")}
             </Label>
             <div className="flex items-center gap-3">
@@ -542,9 +630,9 @@ function StepResources({
                 onChange={(e) =>
                   state.update({ opPct: +e.target.value })
                 }
-                className="w-full accent-accent"
+                className="h-11 w-full accent-accent"
               />
-              <span className="w-12 shrink-0 text-right font-display text-[13px]">
+              <span className="w-12 shrink-0 text-right font-display text-base">
                 {state.opPct}%
               </span>
             </div>
@@ -570,18 +658,18 @@ function StepMatrix({
   return (
     <section>
       <PaneHead
-        kicker="03 · PRE-FLIGHT MATRIX"
+        kicker={t("step3.mission", "03 · PRE-FLIGHT MATRIX")}
         title={t("step3.title", "Which tier fits the target?")}
         right={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-prts border border-line px-2 py-1 font-mono text-[9px] tracking-[0.08em] text-muted-2">
+            <span className="rounded-prts border border-line px-2 py-1 font-mono text-2xs tracking-meta text-muted-2">
               {state.mode === "pulls"
                 ? "PULLS · " + fmt(state.targetPulls)
                 : "POTENTIAL · " + Math.round(state.confidence * 100) + "%"}
             </span>
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xs border px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em]",
+                "inline-flex items-center gap-1.5 rounded-xs border px-1.5 py-0.5 font-mono text-2xs tracking-meta",
                 clearCount
                   ? "border-success/25 bg-success/10 text-success"
                   : "border-danger/25 bg-danger/10 text-danger",
@@ -596,7 +684,7 @@ function StepMatrix({
         }
       />
 
-      <div className="mb-2.5 font-mono text-[10px] tracking-[0.08em] text-muted-2">
+      <div className="mb-2.5 font-mono text-xs tracking-meta text-muted-2">
         {state.mode === "pulls"
           ? "MONTHLY BASKET PROFILES · F2P → LEVIATHAN · TARGET " +
             fmt(state.targetPulls) +
@@ -619,7 +707,7 @@ function StepMatrix({
         ))}
       </div>
 
-      <div className="mt-3 font-mono text-[9.5px] leading-[1.6] tracking-[0.04em] text-muted-2">
+      <div className="mt-3 font-mono text-2xs leading-[1.6] tracking-[0.04em] text-muted-2">
         {t(
           "step3.tapHint",
           "Tap a tier to inspect where its pulls come from in Outlook.",
@@ -673,6 +761,7 @@ function TierCard({
       data-tier={row.tier.key}
       data-total={row.total}
       data-status={row.status}
+      aria-pressed={selected}
       onClick={onSelect}
       style={{ borderColor: selected ? row.tier.color : undefined }}
       className={cn(
@@ -681,48 +770,56 @@ function TierCard({
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 font-display text-[17px] font-semibold tracking-wider">
+        <span className="flex items-center gap-1.5 font-display text-lg font-semibold tracking-wider">
           {row.tier.key}
+          {selected && (
+            <span
+              aria-hidden="true"
+              className="font-mono text-xs text-accent"
+            >
+              ✓
+            </span>
+          )}
           {isStart && (
-            <span className="rounded-xs bg-accent px-1 py-0.5 font-mono text-[7.5px] tracking-[0.06em] text-bg">
+            <span className="rounded-xs bg-accent px-1 py-0.5 font-mono text-2xs tracking-wider text-bg">
               START
             </span>
           )}
         </span>
         <StatusBadge status={row.status} />
       </span>
-      <span className="font-mono text-[9.5px] tracking-wider text-muted-2">
+      <span className="font-mono text-2xs tracking-wider text-muted-2">
         {row.tier.rule}
       </span>
-      <span className="font-mono text-[10.5px] text-muted">
+      <span className="font-mono text-xs text-muted">
         <b className="font-medium text-fg">
           ${row.monthlySpend.toFixed(2)}/mo
         </b>{" "}
         · {fmt1(row.monthlyPulls)} pulls/mo
       </span>
       <Meter value={fill} color={row.tier.color} tick={tick} />
-      <span className="truncate font-mono text-[9.5px] text-muted-2">
+      <span className="truncate font-mono text-2xs text-muted-2">
         {basketLabel}
       </span>
       <span className="flex items-end justify-between gap-2 border-t border-line-soft pt-2">
-        <span className="font-mono text-[18px] font-medium leading-none">
+        <span className="font-mono text-lg font-medium leading-none">
           {fmt(row.total)}
-          <i className="ml-1 not-italic font-mono text-[9.5px] tracking-[0.08em] text-muted-2">
+          <i className="ml-1 not-italic font-mono text-2xs tracking-meta text-muted-2">
             PULLS · {view.cal.days}D
           </i>
         </span>
         {mode === "potential" ? (
-          <span className="text-right font-mono text-[18px] font-medium leading-none">
+          <span className="text-right font-mono text-lg font-medium leading-none">
             {pct(row.prob)}
-            <i className="ml-1 not-italic font-mono text-[9.5px] text-muted-2">
+            <i className="ml-1 not-italic font-mono text-2xs text-muted-2">
               P(TARGET)
             </i>
           </span>
         ) : (
-          <span className="text-right font-mono text-[18px] font-medium leading-none">
+          <span className="text-right font-mono text-lg font-medium leading-none">
             {row.delta >= 0 ? "+" : "−"}
             {fmt(Math.abs(row.delta))}
-            <i className="ml-1 not-italic font-mono text-[9.5px] text-muted-2">
+            <i className="ml-1 not-italic font-mono text-2xs text-muted-2">
               {row.delta >= 0 ? "surplus" : "short"}
             </i>
           </span>
@@ -748,10 +845,40 @@ function StepOutlook({
   return (
     <section>
       <PaneHead
-        kicker="04 · OUTLOOK"
+        kicker={t("step4.mission", "04 · OUTLOOK")}
         title={t("step4.title", "Projection & advice")}
         right={<MetaChip>{active.tier.key}</MetaChip>}
       />
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-prts border border-accent/40 bg-accent/5 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-2xs tracking-label text-accent">
+            ACTIVE TIER
+          </span>
+          <span
+            className="font-display text-2xl font-semibold tracking-wider"
+            style={{ color: active.tier.color }}
+          >
+            {active.tier.key}
+          </span>
+          <StatusBadge status={active.status} />
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-2">
+          <span>
+            <b className="text-fg">{fmt(active.total)}</b> pulls
+          </span>
+          <span>
+            <b className="text-fg">
+              {active.delta >= 0 ? "+" : "−"}
+              {fmt(Math.abs(active.delta))}
+            </b>{" "}
+            vs benchmark
+          </span>
+          <span>
+            <b className="text-fg">{pct(active.prob)}</b> P(target)
+          </span>
+        </div>
+      </div>
 
       <div className="grid grid-cols-2 gap-2 min-[760px]:grid-cols-3">
         <StatTile
@@ -790,13 +917,14 @@ function StepOutlook({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[9px] tracking-widest text-muted-2">
+        <span className="font-mono text-2xs tracking-widest text-muted-2">
           {t("step4.inspectTier", "INSPECT TIER")}
         </span>
         {view.tiers.map((row) => (
           <button
             key={row.tier.key}
             type="button"
+            aria-pressed={state.selected === row.tier.key}
             onClick={() => state.update({ selected: row.tier.key })}
             style={
               state.selected === row.tier.key
@@ -804,7 +932,7 @@ function StepOutlook({
                 : undefined
             }
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-prts border px-2 py-1 font-mono text-[10px] tracking-[0.06em]",
+              "inline-flex min-h-8 items-center gap-1.5 rounded-prts border px-2 py-1 font-mono text-xs tracking-wider max-[760px]:min-h-11",
               state.selected === row.tier.key
                 ? "bg-card"
                 : "border-line text-muted hover:text-fg",
@@ -815,6 +943,11 @@ function StepOutlook({
               style={{ background: row.tier.color }}
             />
             {row.tier.key}
+            {state.selected === row.tier.key && (
+              <span aria-hidden="true" className="text-accent">
+                ✓
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -859,12 +992,12 @@ function BreakdownPanel({
       <div className="flex flex-col gap-2 border-b border-line px-4 py-3 min-[600px]:flex-row min-[600px]:items-start min-[600px]:justify-between">
         <div>
           <div className="flex items-center gap-1.5">
-            <h2 className="m-0 font-display text-[19px] uppercase tracking-[0.06em]">
+            <h2 className="m-0 font-display text-xl uppercase tracking-[0.06em]">
               {t("step4.resourceAccum", "Resource accumulation")}
             </h2>
             <InfoButton k="monthly-total" label="Detail pulls per month vs total" />
           </div>
-          <div className="mt-1 font-mono text-[10px] tracking-wider text-muted-2">
+          <div className="mt-1 font-mono text-xs tracking-wider text-muted-2">
             ${tier.monthlySpend.toFixed(2)}/MO · {fmt1(tier.monthlyPulls)} PULLS/MO ·{" "}
             {state.mode === "pulls"
               ? "BENCHMARK " + fmt(state.targetPulls)
@@ -875,7 +1008,7 @@ function BreakdownPanel({
           </div>
         </div>
         <span
-          className="inline-flex items-center gap-1.5 self-start rounded-prts border px-2 py-1 font-display text-[13px]"
+          className="inline-flex items-center gap-1.5 self-start rounded-prts border px-2 py-1 font-display text-base"
           style={{ borderColor: tier.tier.color, color: tier.tier.color }}
         >
           <span
@@ -888,8 +1021,8 @@ function BreakdownPanel({
 
       <div className="p-4">
         {prev ? (
-          <div className="mb-3 grid grid-cols-2 gap-2 rounded-prts border border-line bg-inset px-3 py-2.5 font-mono text-[10px] text-muted-2 min-[600px]:grid-cols-4">
-            <span className="col-span-2 font-mono text-[9.5px] tracking-widest min-[600px]:col-span-1">
+          <div className="mb-3 grid grid-cols-2 gap-2 rounded-prts border border-line bg-inset px-3 py-2.5 font-mono text-xs text-muted-2 min-[600px]:grid-cols-4">
+            <span className="col-span-2 font-mono text-2xs tracking-widest min-[600px]:col-span-1">
               Δ VS {prev.tier.key}
             </span>
             <span>
@@ -907,8 +1040,8 @@ function BreakdownPanel({
             </span>
           </div>
         ) : (
-          <div className="mb-3 rounded-prts border border-line bg-inset px-3 py-2.5 font-mono text-[10px] text-muted-2">
-            <span className="mr-2 text-[9.5px] tracking-widest">BASE TIER</span>
+          <div className="mb-3 rounded-prts border border-line bg-inset px-3 py-2.5 font-mono text-xs text-muted-2">
+            <span className="mr-2 text-2xs tracking-widest">BASE TIER</span>
             No previous tier to compare.
           </div>
         )}
@@ -932,15 +1065,15 @@ function BreakdownPanel({
                   )}
                 >
                   <span className="min-w-0">
-                    <b className="block font-mono text-[11px] font-medium tracking-[0.03em] text-fg">
+                    <b className="block font-mono text-sm font-medium tracking-[0.03em] text-fg">
                       {line.label}
                       {changed && (
-                        <i className="ml-1.5 rounded-xs border border-accent/30 bg-accent/10 px-1 py-0.5 font-mono text-[8px] not-italic text-accent">
+                        <i className="ml-1.5 rounded-xs border border-accent/30 bg-accent/10 px-1 py-0.5 font-mono text-2xs not-italic text-accent">
                           {signed(delta)}
                         </i>
                       )}
                     </b>
-                    <span className="block truncate font-mono text-[10px] text-muted-2">
+                    <span className="block truncate font-mono text-xs text-muted-2">
                       {meta}
                     </span>
                   </span>
@@ -949,7 +1082,7 @@ function BreakdownPanel({
                     color={tier.tier.color}
                     className="hidden min-[600px]:block"
                   />
-                  <span className="text-right font-mono text-[13px] text-fg">
+                  <span className="text-right font-mono text-base text-fg">
                     {fmt1(line.value)}
                   </span>
                 </div>
@@ -963,7 +1096,7 @@ function BreakdownPanel({
                       aria-expanded={opPacksOpen}
                       aria-controls={opPacksId}
                       onClick={() => setOpPacksOpen((open) => !open)}
-                      className="inline-flex min-h-6 items-center gap-1.5 self-start font-mono text-[8.5px] tracking-widest text-muted-2 transition hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-6 items-center gap-1.5 self-start font-mono text-2xs tracking-widest text-muted-2 transition hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-[760px]:min-h-11"
                     >
                       <svg
                         width="8"
@@ -993,7 +1126,7 @@ function BreakdownPanel({
                         <div
                           key={prod.id}
                           data-op-pack={prod.id}
-                          className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 font-mono text-[10px] leading-normal text-muted-2"
+                          className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 font-mono text-xs leading-normal text-muted-2"
                         >
                           <span className="text-fg">
                             {prod.id.replace("op", "OP ")}
@@ -1017,8 +1150,8 @@ function BreakdownPanel({
 
         {state.selected === "LEVIATHAN" && (
           <div data-levi-panel className="mt-4 border-t border-line pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.06em]">
-              <b className="font-display text-[12px] tracking-wider text-accent">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tracking-[0.06em]">
+              <b className="font-display text-sm tracking-wider text-accent">
                 {t("step4.leviathan", "LEVIATHAN · CUSTOM OP PACKS")}
               </b>
               <span className="flex items-center gap-1.5 text-muted-2">
@@ -1047,7 +1180,7 @@ function BreakdownPanel({
                 </Field>
               ))}
             </div>
-            <div className="mt-2.5 font-mono text-[10px] leading-[1.7] text-muted-2">
+            <div className="mt-2.5 font-mono text-xs leading-[1.7] text-muted-2">
               <b className="text-fg">MONTHLY</b> · +${extraSpend.toFixed(2)}/mo · +
               {fmt1(extraPulls)} pulls/mo from {qty} custom pack(s)
               <br />
@@ -1065,7 +1198,7 @@ function BreakdownPanel({
                 <>
                   <br />
                   <span className="text-amber">
-                    OP130 is 0.390 pulls/$ · OP20 is 0.400 — OP130 saves taps,
+                    OP130 is 0.390 pulls/$ · OP20 is 0.400; OP130 saves taps,
                     not money.
                   </span>
                 </>
@@ -1106,7 +1239,7 @@ function PityPanel({
     notes.push(
       t(
         "note.isolatedPity",
-        "Isolated pity — inherited counter ignored, curve starts at 0.",
+        "Isolated pity: inherited counter ignored, curve starts at 0.",
       ),
     );
   }
@@ -1132,7 +1265,7 @@ function PityPanel({
     notes.push(
       t(
         "note.absent",
-        "Target marked ABSENT — probability and spark redemption are zero.",
+        "Target marked ABSENT: probability and spark redemption are zero.",
       ),
     );
   }
@@ -1140,7 +1273,7 @@ function PityPanel({
     notes.push(
       t(
         "note.none",
-        "No hard pity or spark on this archetype — probability only.",
+        "No hard pity or spark on this archetype; probability only.",
       ),
     );
   }
@@ -1148,7 +1281,7 @@ function PityPanel({
     notes.push(
       t(
         "note.expected",
-        "Expected copies @{p} pulls: {e} of {r} required — supporting info, not the badge source.",
+        "Expected copies @{p} pulls: {e} of {r} required. Supporting info, not the badge source.",
         {
           p: fmt(p),
           e: fmt1(tier.expected),
@@ -1162,15 +1295,15 @@ function PityPanel({
     <section className="mt-4 rounded-prts border border-line bg-card">
       <div className="flex flex-col gap-2 border-b border-line px-4 py-3 min-[600px]:flex-row min-[600px]:items-start min-[600px]:justify-between">
         <div>
-          <h2 className="m-0 font-display text-[19px] uppercase tracking-[0.06em]">
+          <h2 className="m-0 font-display text-xl uppercase tracking-[0.06em]">
             {t("step4.pity", "Pity estimation")}
           </h2>
-          <div className="mt-1 font-mono text-[10px] tracking-wider text-muted-2">
+          <div className="mt-1 font-mono text-xs tracking-wider text-muted-2">
             {t("step4.pitySub", "DP · EXACT DISTRIBUTION · NO BINOMIAL")}
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-prts border border-line px-2 py-1 font-mono text-[10px] tracking-wider text-muted-2">
+          <span className="rounded-prts border border-line px-2 py-1 font-mono text-xs tracking-wider text-muted-2">
             EVALUATED @ {tier.tier.key}·{fmt(tier.total)} PULLS
           </span>
           <InfoButton k="pity-grid" label="Detail pity estimation" />
@@ -1222,25 +1355,25 @@ function PityPanel({
             data-pity-cell={cell.label}
             className="bg-card px-3 py-3"
           >
-            <div className="font-mono text-[9.5px] tracking-[0.08em] text-muted-2">
+            <div className="font-mono text-2xs tracking-meta text-muted-2">
               {cell.label}
             </div>
             <div
               className={cn(
-                "mt-1 font-display text-[27px] font-semibold leading-none",
+                "mt-1 font-display text-3xl font-semibold leading-none",
                 cell.tone,
               )}
             >
               {cell.value}
             </div>
-            <div className="mt-1 font-mono text-[9.5px] leading-[1.4] text-muted-2">
+            <div className="mt-1 font-mono text-2xs leading-[1.4] text-muted-2">
               {cell.sub}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="flex items-start gap-2 border-t border-line px-4 py-3 font-mono text-[10.5px] leading-[1.6] text-muted-2">
+      <div className="flex items-start gap-2 border-t border-line px-4 py-3 font-mono text-xs leading-[1.6] text-muted-2">
         <svg
           width="12"
           height="12"

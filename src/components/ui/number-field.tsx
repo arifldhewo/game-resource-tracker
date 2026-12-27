@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
@@ -102,10 +102,10 @@ export function NumberField({
         onKeyDown={(e) => {
           if (e.key === "Enter") flush(e.currentTarget.value);
         }}
-        className="w-full min-w-0 bg-transparent px-2.5 py-2 text-[14.5px] text-fg outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-full min-w-0 bg-transparent px-2.5 py-2 text-field text-fg [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none sm:text-md"
       />
       {unit && (
-        <span className="shrink-0 pr-2.5 font-mono text-[9px] tracking-widest text-muted-2">
+        <span className="shrink-0 pr-2.5 font-mono text-2xs tracking-widest text-muted-2">
           {unit}
         </span>
       )}

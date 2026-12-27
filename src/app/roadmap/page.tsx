@@ -76,13 +76,13 @@ export default function RoadmapPage() {
       id="main"
       className="mx-auto max-w-230 px-3.5 py-10 min-[760px]:px-5.5 min-[760px]:py-14"
     >
-      <div className="font-mono text-[10px] tracking-[0.16em] text-muted-2">
+      <div className="font-mono text-xs tracking-eyebrow text-muted-2">
         ROADMAP · PRODUCT DIRECTION
       </div>
-      <h1 className="mt-2 mb-2 font-display text-[24px] font-bold tracking-[0.02em] min-[760px]:text-[30px]">
+      <h1 className="mt-2 mb-2 font-display text-2xl font-bold tracking-[0.02em] min-[760px]:text-4xl">
         Where PRTS Forecast is going
       </h1>
-      <p className="m-0 max-w-170 text-[15px] leading-[1.65] text-muted">
+      <p className="m-0 max-w-170 text-md leading-[1.65] text-muted">
         A staged plan. Stage 1 is live. Each later stage reuses the same
         forecast core and only changes how input is collected or where state
         lives.
@@ -94,14 +94,14 @@ export default function RoadmapPage() {
             key={stage.num}
             className="rounded-prts border border-line bg-card p-5.5"
           >
-            <div className="font-mono text-[10px] tracking-[0.14em] text-muted-2">
+            <div className="font-mono text-xs tracking-kicker text-muted-2">
               {stage.num}
             </div>
-            <h2 className="mt-1 mb-2 flex flex-wrap items-center gap-2 font-display text-[17px] font-bold tracking-[0.04em]">
+            <h2 className="mt-1 mb-2 flex flex-wrap items-center gap-2 font-display text-lg font-bold tracking-[0.04em]">
               {stage.title}
               <span
                 className={
-                  "rounded-xs border px-1.5 py-0.5 font-mono text-[9px] tracking-[0.12em] " +
+                  "rounded-xs border px-1.5 py-0.5 font-mono text-2xs tracking-label " +
                   (stage.tone === "now"
                     ? "border-accent text-accent"
                     : stage.tone === "next"
@@ -112,15 +112,15 @@ export default function RoadmapPage() {
                 {stage.tag}
               </span>
             </h2>
-            <p className="m-0 text-[15px] leading-[1.65] text-muted">
+            <p className="m-0 text-md leading-[1.65] text-muted">
               {stage.intro}
             </p>
-            <ul className="mt-3 mb-2 list-disc space-y-1 pl-5 text-[15px] leading-[1.6] text-muted">
+            <ul className="mt-3 mb-2 list-disc space-y-1 pl-5 text-md leading-[1.6] text-muted">
               {stage.points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
             </ul>
-            <div className="font-mono text-[10px] leading-[1.6] tracking-[0.08em] text-accent">
+            <div className="font-mono text-xs leading-[1.6] tracking-meta text-accent">
               {stage.outcome}
             </div>
           </article>
@@ -129,7 +129,7 @@ export default function RoadmapPage() {
 
       <Link
         href="/"
-        className="mt-6 inline-block font-mono text-[11px] tracking-widest text-accent hover:underline"
+        className="mt-6 inline-block font-mono text-sm tracking-widest text-accent hover:underline"
       >
         ← BACK TO FORECAST
       </Link>
