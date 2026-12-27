@@ -6,6 +6,12 @@ pushes.
 
 ## [Unreleased]
 
+## [0.6.8] - 2026-12-27
+
+### Changed
+
+- Resolve design audit findings: accessibility semantics, responsive controls, tokenized type scale, landing matrix preview, outlook anchor, and reset confirmation.
+
 ## [0.6.7] - 2026-11-21
 
 ### Changed
